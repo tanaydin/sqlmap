@@ -583,7 +583,7 @@ META_CHARSET_REGEX = r"""(?si)<head\b[^>]*>(?:(?!</head>|<head\b[^<>]*>).)*?<met
 # Regular expression used for recognition of (JavaScript) anti-bot challenges passable (only) by a real browser (Cloudflare, Vercel, DataDome, Anubis)
 BROWSER_CHALLENGE_REGEX = r"<title>\s*(?:Just a moment\.\.\.|Vercel Security Checkpoint)\s*</title>|_cf_chl_opt\b|captcha-delivery\.com/|anubis_challenge\b"
 
-# Maximum time (in seconds) for a (headless) browser to pass the anti-bot challenge
+# Maximum time (in seconds) for a browser to pass the anti-bot challenge
 BROWSER_CHALLENGE_TIMEOUT = 30
 
 # Maximum number of (leading zero) bits in Anubis proof-of-work challenges being solved (Note: each one doubles the work, while the value comes from the target)

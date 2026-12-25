@@ -197,7 +197,7 @@ def cmdLineParser(argv=None):
             help="Ignore Set-Cookie header from response")
 
         request.add_argument("--browser", dest="browser", action="store_true",
-            help="Use headless browser for anti-bot challenges")
+            help="Use browser for anti-bot challenges")
 
         request.add_argument("--http1.0", dest="http10", action="store_true",
             help="Use HTTP version 1.0 (old)")

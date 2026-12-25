@@ -13,6 +13,7 @@ import shutil
 import socket
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -209,7 +210,7 @@ def findBrowser():
 
 def solveBrowser(page, headers, url):
     """
-    Passes the (JavaScript) anti-bot challenge inside a locally installed (headless) Chrome/Chromium, driven over the
+    Passes the (JavaScript) anti-bot challenge inside a locally installed Chrome/Chromium, driven over the
     DevTools protocol (Reference: https://chromedevtools.github.io/devtools-protocol/), and adopts the resulting
     (clearance) cookies, together with the browser's User-Agent (as those are usually bound together). Returns True
     on success
@@ -233,7 +234,7 @@ def solveBrowser(page, headers, url):
 
         start = time.time()
         url = conf.url or url  # Note: original (i.e. payload-free) URL
-        infoMsg = "target is serving a JavaScript anti-bot challenge. sqlmap is going to pass it inside a (headless) browser"
+        infoMsg = "target is serving a JavaScript anti-bot challenge. sqlmap is going to pass it inside a browser"
         logger.info(infoMsg)
 
         directory = tempfile.mkdtemp(prefix="sqlmapbrowser")
@@ -242,7 +243,9 @@ def solveBrowser(page, headers, url):
         port = sock.getsockname()[1]
         sock.close()
 
-        args = [kb.browserPath, "--headless=new", "--remote-debugging-port=%d" % port, "--user-data-dir=%s" % directory, "--no-first-run", "--no-default-browser-check", "--disable-quic", "--ignore-certificate-errors", "--window-size=1366,768", "--disable-background-networking", "--disable-component-update", "--component-updater=url-source=http://127.0.0.1:9/", "--disable-default-apps", "--disable-extensions", "--disable-sync", "--disable-domain-reliability", "--disable-client-side-phishing-detection", "--disable-breakpad", "--no-pings", "--metrics-recording-only", "--disable-features=NetworkTimeServiceQuerying,CertificateTransparencyComponentUpdater,OptimizationHints,MediaRouter,Translate,AutofillServerCommunication", "about:blank"]   # Note: no browser's own (i.e. non-target) traffic
+        args = [kb.browserPath, "--remote-debugging-port=%d" % port, "--user-data-dir=%s" % directory, "--no-first-run", "--no-default-browser-check", "--disable-quic", "--ignore-certificate-errors", "--window-size=1366,768", "--disable-background-networking", "--disable-component-update", "--component-updater=url-source=http://127.0.0.1:9/", "--disable-default-apps", "--disable-extensions", "--disable-sync", "--disable-domain-reliability", "--disable-client-side-phishing-detection", "--disable-breakpad", "--no-pings", "--metrics-recording-only", "--disable-features=NetworkTimeServiceQuerying,CertificateTransparencyComponentUpdater,OptimizationHints,MediaRouter,Translate,AutofillServerCommunication", "about:blank"]   # Note: no browser's own (i.e. non-target) traffic
+        if not IS_WIN and sys.platform != "darwin" and not any(os.environ.get(_) for _ in ("DISPLAY", "WAYLAND_DISPLAY")):
+            args.append("--headless=new")   # Note: visible (i.e. headed) browser window requires a display
         if conf.proxy:
             args.append("--proxy-server=%s" % conf.proxy)   # Note: same egress IP address (as clearance is usually bound to it)
         if not conf.http2:
